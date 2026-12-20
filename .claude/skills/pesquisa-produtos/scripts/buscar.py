@@ -18,14 +18,26 @@ def com_tag(link):
     return link + ("&" if "?" in link else "?") + tag.lstrip("?&")
 
 
+def ml_token():
+    """Gera um token novo (dura 6h) com ML_CLIENT_ID/ML_CLIENT_SECRET; cai para ML_ACCESS_TOKEN."""
+    cid, sec = os.environ.get("ML_CLIENT_ID"), os.environ.get("ML_CLIENT_SECRET")
+    if cid and sec:
+        body = urllib.parse.urlencode({"grant_type": "client_credentials", "client_id": cid,
+                                       "client_secret": sec}).encode()
+        h = {"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"}
+        return json.loads(http("https://api.mercadolibre.com/oauth/token", h, body))["access_token"]
+    return os.environ.get("ML_ACCESS_TOKEN")
+
+
 def ml_api(q, limite, ordem):
     sort = {"preco": "price_asc", "vendas": "sold_quantity_desc"}.get(ordem)
     params = {"q": q, "limit": limite}
     if sort:
         params["sort"] = sort
     h = {}
-    if os.environ.get("ML_ACCESS_TOKEN"):
-        h["Authorization"] = "Bearer " + os.environ["ML_ACCESS_TOKEN"]
+    token = ml_token()
+    if token:
+        h["Authorization"] = "Bearer " + token
     d = json.loads(http("https://api.mercadolibre.com/sites/MLB/search?" + urllib.parse.urlencode(params), h))
     return [{
         "fonte": "mercadolivre", "titulo": r.get("title"), "preco": r.get("price"),
@@ -39,7 +51,7 @@ def ml_html(q, limite):
     slug = urllib.parse.quote(q.strip().replace(" ", "-"))
     html = http(f"https://lista.mercadolivre.com.br/{slug}")
     if "account-verification" in html:
-        raise RuntimeError("o Mercado Livre bloqueou a listagem pública (verificação anti-robô); use a API oficial com ML_ACCESS_TOKEN")
+        raise RuntimeError("o Mercado Livre bloqueou a listagem pública (verificação anti-robô); use a API oficial com ML_CLIENT_ID e ML_CLIENT_SECRET")
     out = []
     for m in re.finditer(r'<a[^>]+href="(https://[^"]*mercadolivre\.com\.br/[^"]+)"[^>]*title="([^"]+)"', html):
         link, titulo = m.groups()

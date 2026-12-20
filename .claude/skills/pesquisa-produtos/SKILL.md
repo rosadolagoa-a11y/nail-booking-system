@@ -19,7 +19,7 @@ Opções: `--fonte ml|shopee|ambas` (padrão ambas), `--ordem preco|vendas|relev
 
 ## Credenciais (variáveis de ambiente)
 
-- **Mercado Livre**: `ML_ACCESS_TOKEN` (necessário na prática). A API pública devolve 403 sem token e a página de listagem tem verificação anti-robô, que não deve ser contornada. O token vem de um app registrado em developers.mercadolivre.com.br.
+- **Mercado Livre**: `ML_CLIENT_ID` e `ML_CLIENT_SECRET` do app (developers.mercadolivre.com.br). O script gera um token novo a cada consulta, pois os tokens duram só 6 horas. `ML_ACCESS_TOKEN` fixo funciona como alternativa, mas expira. A API devolve 403 sem token válido ou se o app não tem permissão de busca, e a página de listagem tem verificação anti-robô que não deve ser contornada.
 - **Shopee Afiliados**: `SHOPEE_APP_ID` e `SHOPEE_SECRET` (Open API de afiliados, painel affiliate.shopee.com.br). Sem elas a Shopee é pulada, pois não há busca pública estável. Nunca peça para o usuário colar segredos no chat; use `request_credential` ou variáveis do ambiente.
 - **Link de afiliado do Mercado Livre**: `ML_AFFILIATE_TAG` (opcional, anexado como parâmetro ao link).
 
