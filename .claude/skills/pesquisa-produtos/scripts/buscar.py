@@ -71,7 +71,7 @@ def shopee(q, limite, ordem):
         raise RuntimeError("defina SHOPEE_APP_ID e SHOPEE_SECRET (Open API de afiliados)")
     sort = {"relevancia": 1, "vendas": 2, "preco": 4}.get(ordem, 1)
     query = ("query{productOfferV2(keyword:%s,listType:0,sortType:%d,limit:%d,page:1){nodes{productName price priceMin priceMax "
-             "commissionRate commission sales ratingStar shopName offerLink productLink}}}" % (json.dumps(q), sort, limite))
+             "commissionRate commission sales ratingStar shopName shopType priceDiscountRate imageUrl offerLink productLink}}}" % (json.dumps(q), sort, limite))
     payload = json.dumps({"query": query}, separators=(",", ":"))
     d = None
     for tentativa in range(6):  # a API da Shopee devolve erro 10000 de forma intermitente
@@ -92,7 +92,8 @@ def shopee(q, limite, ordem):
         f = lambda v: float(v) if v not in (None, "") else None
         out.append({"fonte": "shopee", "titulo": n["productName"], "preco": f(n.get("priceMin") or n.get("price")),
                     "preco_max": f(n.get("priceMax")), "vendedor": n.get("shopName"), "vendidos": n.get("sales"),
-                    "nota": n.get("ratingStar"), "taxa_comissao": f(n.get("commissionRate")),
+                    "nota": n.get("ratingStar"), "desconto_pct": n.get("priceDiscountRate"),
+                    "loja_oficial": 1 in (n.get("shopType") or []), "imagem": n.get("imageUrl"), "taxa_comissao": f(n.get("commissionRate")),
                     "comissao": f(n.get("commission")), "link": n.get("offerLink") or n.get("productLink")})
     return out
 
