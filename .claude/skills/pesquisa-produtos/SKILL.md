@@ -15,7 +15,12 @@ O script `scripts/buscar.py` consulta as duas lojas e imprime JSON normalizado (
 python3 scripts/buscar.py "fone bluetooth" --limite 15 --ordem preco
 ```
 
-Opções: `--fonte ml|shopee|ambas` (padrão ambas), `--ordem preco|vendas|relevancia`, `--limite N`, `--preco-max X`, `--preco-min X`.
+Opções: `--fonte ml|shopee|ambas` (padrão shopee), `--ordem preco|vendas|relevancia`, `--limite N`, `--preco-max X`, `--preco-min X`.
+
+## Estado atual das fontes
+
+- **Shopee**: funcionando via API de afiliados (testado em 2026-12-20).
+- **Mercado Livre**: desligado por padrão. O app atual autentica, mas a busca, o catálogo e as tendências respondem 403 (sem permissão). Só use `--fonte ml` ou `ambas` se o usuário disser que o acesso foi liberado. Não use serviços de terceiros para driblar a verificação anti-robô; isso viola os termos da loja e pode custar a conta de afiliado. Avise o usuário de que o resultado cobre só a Shopee.
 
 ## Credenciais (variáveis de ambiente)
 

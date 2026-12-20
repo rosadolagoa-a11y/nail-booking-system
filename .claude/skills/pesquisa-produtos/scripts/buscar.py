@@ -93,7 +93,7 @@ def shopee(q, limite, ordem):
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("produto")
-    a.add_argument("--fonte", choices=["ml", "shopee", "ambas"], default="ambas")
+    a.add_argument("--fonte", choices=["ml", "shopee", "ambas"], default="shopee")
     a.add_argument("--ordem", choices=["preco", "vendas", "relevancia"], default="relevancia")
     a.add_argument("--limite", type=int, default=15)
     a.add_argument("--preco-min", type=float)
