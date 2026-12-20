@@ -30,6 +30,10 @@ Opções: `--fonte ml|shopee|ambas` (padrão ambas), `--ordem preco|vendas|relev
 3. Recomendação do melhor custo-benefício. Não olhe só o menor preço; desconfie de preço muito abaixo da média (pode ser outro modelo, usado ou golpe) e de vendedor sem reputação.
 4. Para afiliados: destaque a comissão estimada (Shopee informa; no ML use a tabela da categoria apenas como estimativa e diga que é estimativa). Para análise de lucro e copy de divulgação, passe para a skill `consultor-afiliados`.
 
+## Relevância dos resultados
+
+Ordenar só por preço traz acessórios e itens que nem são o produto (capinhas, cabos, organizadores). Para achar o produto de verdade, ordene por `vendas` ou `relevancia`, ou use `--preco-min`, e descarte da análise o que não for o item pedido. Taxa de comissão da Shopee vem como fração (0.03 = 3%).
+
 ## Honestidade com os dados
 
 - Preços mudam o tempo todo: informe a data/hora da consulta.

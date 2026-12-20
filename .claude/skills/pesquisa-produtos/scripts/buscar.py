@@ -70,7 +70,7 @@ def shopee(q, limite, ordem):
     if not (app and secret):
         raise RuntimeError("defina SHOPEE_APP_ID e SHOPEE_SECRET (Open API de afiliados)")
     sort = {"relevancia": 1, "vendas": 2, "preco": 4}.get(ordem, 1)
-    query = ("query{productOfferV2(keyword:%s,sortType:%d,limit:%d,page:1){nodes{productName price priceMin priceMax "
+    query = ("query{productOfferV2(keyword:%s,listType:0,sortType:%d,limit:%d,page:1){nodes{productName price priceMin priceMax "
              "commissionRate commission sales ratingStar shopName offerLink productLink}}}" % (json.dumps(q), sort, limite))
     payload = json.dumps({"query": query}, separators=(",", ":"))
     ts = str(int(time.time()))
