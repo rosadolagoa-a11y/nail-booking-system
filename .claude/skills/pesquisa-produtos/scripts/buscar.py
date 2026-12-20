@@ -73,11 +73,18 @@ def shopee(q, limite, ordem):
     query = ("query{productOfferV2(keyword:%s,listType:0,sortType:%d,limit:%d,page:1){nodes{productName price priceMin priceMax "
              "commissionRate commission sales ratingStar shopName offerLink productLink}}}" % (json.dumps(q), sort, limite))
     payload = json.dumps({"query": query}, separators=(",", ":"))
-    ts = str(int(time.time()))
-    sig = hashlib.sha256((app + ts + payload + secret).encode()).hexdigest()
-    h = {"Content-Type": "application/json",
-         "Authorization": f"SHA256 Credential={app}, Timestamp={ts}, Signature={sig}"}
-    d = json.loads(http("https://open-api.affiliate.shopee.com.br/graphql", h, payload.encode()))
+    d = None
+    for tentativa in range(6):  # a API da Shopee devolve erro 10000 de forma intermitente
+        ts = str(int(time.time()))
+        sig = hashlib.sha256((app + ts + payload + secret).encode()).hexdigest()
+        h = {"Content-Type": "application/json",
+             "Authorization": f"SHA256 Credential={app}, Timestamp={ts}, Signature={sig}"}
+        d = json.loads(http("https://open-api.affiliate.shopee.com.br/graphql", h, payload.encode()))
+        if not d.get("errors"):
+            break
+        if d["errors"][0].get("extensions", {}).get("code") != 10000:
+            break
+        time.sleep(1 + tentativa)
     if d.get("errors"):
         raise RuntimeError(d["errors"][0].get("message", "erro na API da Shopee"))
     out = []
