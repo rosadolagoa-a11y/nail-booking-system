@@ -65,13 +65,49 @@ def ml_html(q, limite):
     return out
 
 
-def shopee(q, limite, ordem):
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None
+
+
+def shopee_ids(link, saltos=6):
+    """Segue os redirecionamentos (sem JavaScript) e extrai (shopId, itemId) da URL final."""
+    padroes = [r"/product/(\d+)/(\d+)", r"-i\.(\d+)\.(\d+)", r"shopee\.com\.br/[^/?#]+/(\d+)/(\d+)"]
+    abre = urllib.request.build_opener(_NoRedirect)
+    url = link
+    for _ in range(saltos):
+        for pad in padroes:
+            m = re.search(pad, url)
+            if m:
+                return int(m.group(1)), int(m.group(2))
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        try:
+            abre.open(req, timeout=20)
+            break
+        except urllib.error.HTTPError as e:
+            loc = e.headers.get("Location")
+            if e.code in (301, 302, 303, 307, 308) and loc:
+                url = urllib.parse.urljoin(url, loc)
+                continue
+            break
+    for pad in padroes:
+        m = re.search(pad, url)
+        if m:
+            return int(m.group(1)), int(m.group(2))
+    raise RuntimeError("não consegui extrair o ID do produto desse link da Shopee")
+
+
+def shopee(q, limite, ordem, ids=None):
     app, secret = os.environ.get("SHOPEE_APP_ID"), os.environ.get("SHOPEE_SECRET")
     if not (app and secret):
         raise RuntimeError("defina SHOPEE_APP_ID e SHOPEE_SECRET (Open API de afiliados)")
     sort = {"relevancia": 1, "vendas": 2, "preco": 4}.get(ordem, 1)
-    query = ("query{productOfferV2(keyword:%s,listType:0,sortType:%d,limit:%d,page:1){nodes{productName price priceMin priceMax "
-             "commissionRate commission sales ratingStar shopName shopType priceDiscountRate imageUrl offerLink productLink}}}" % (json.dumps(q), sort, limite))
+    campos = ("{nodes{productName price priceMin priceMax commissionRate commission sales ratingStar "
+              "shopName shopType priceDiscountRate imageUrl offerLink productLink}}")
+    if ids:
+        query = "query{productOfferV2(shopId:%d,itemId:%d,listType:0,sortType:1,limit:1,page:1)%s}" % (ids[0], ids[1], campos)
+    else:
+        query = "query{productOfferV2(keyword:%s,listType:0,sortType:%d,limit:%d,page:1)%s}" % (json.dumps(q), sort, limite, campos)
     payload = json.dumps({"query": query}, separators=(",", ":"))
     d = None
     for tentativa in range(6):  # a API da Shopee devolve erro 10000 de forma intermitente
@@ -100,7 +136,8 @@ def shopee(q, limite, ordem):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("produto")
+    a.add_argument("produto", nargs="?", default="")
+    a.add_argument("--link", help="link da Shopee (curto ou longo): busca o produto exato pela API")
     a.add_argument("--fonte", choices=["ml", "shopee", "ambas"], default="shopee")
     a.add_argument("--ordem", choices=["preco", "vendas", "relevancia"], default="relevancia")
     a.add_argument("--limite", type=int, default=15)
@@ -116,6 +153,15 @@ def main():
                 itens += ml_html(a.produto, a.limite)
             except Exception as e2:
                 erros["mercadolivre"] = f"API: {e1}; HTML: {e2}"
+    if a.link:
+        try:
+            r = shopee("", 1, a.ordem, ids=shopee_ids(a.link))
+            for i in r:
+                i["link_recebido"] = a.link  # o link enviado pelo usuário deve ser preservado no anúncio
+            itens += r
+        except Exception as e:
+            erros["shopee"] = str(e)
+        a.fonte = "link"
     if a.fonte in ("shopee", "ambas"):
         try:
             itens += shopee(a.produto, a.limite, a.ordem)

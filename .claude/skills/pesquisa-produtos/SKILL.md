@@ -15,6 +15,14 @@ O script `scripts/buscar.py` consulta as duas lojas e imprime JSON normalizado (
 python3 scripts/buscar.py "fone bluetooth" --limite 15 --ordem preco
 ```
 
+Para um link da Shopee (curto ou longo), use `--link`: o script segue o redirecionamento, descobre o produto e consulta a API de afiliados (sem navegador, sem JavaScript):
+
+```bash
+python3 scripts/buscar.py --link "https://s.shopee.com.br/XXXX"
+```
+
+O JSON traz `link_recebido`; use sempre esse link no anúncio, exatamente como veio.
+
 Opções: `--fonte ml|shopee|ambas` (padrão shopee), `--ordem preco|vendas|relevancia`, `--limite N`, `--preco-max X`, `--preco-min X`.
 
 ## Estado atual das fontes
